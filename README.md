@@ -26,6 +26,7 @@ These are descriptive patterns, not causal estimates. The reports explain why.
 | Exploratory data analysis | `report/Team10_EDA.pdf` | `notebooks/01_eda.ipynb` |
 | Methodology and first results | `report/Team10_Methodology.pdf` | `notebooks/02_methods.ipynb` |
 | Results, implications and challenges | `report/Team10_Results.pdf` | `notebooks/03_results.ipynb` |
+| Full paper (rough draft) | `report/Team10_Rough_Draft.pdf` | |
 
 ## Repository layout
 
@@ -67,7 +68,8 @@ export CENSUS_API_KEY="your key"
 To rebuild a report, regenerate its tables (`report/make_tables.py` for the EDA, `report/make_method_tables.py` for the
 methodology) and run `xelatex` twice on the `.tex` file inside `report/`. Each report has a script that recomputes every number
 it quotes and confirms it matches the text: `src/check_report_numbers.py`, `src/check_method_numbers.py` and
-`src/check_results_numbers.py`.
+`src/check_results_numbers.py`. `src/check_draft_numbers.py` confirms that every number in the full paper appears in one of those
+three reports.
 
 ## Data
 
