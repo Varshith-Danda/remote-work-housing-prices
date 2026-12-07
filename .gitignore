@@ -30,3 +30,7 @@ capstone.zip
 docs/STATUS.md
 docs/interpretation_audit.md
 docs/interpretation_audit.pdf
+
+# presentation: only the slides PDF is tracked (the script and the PowerPoint with speaker notes stay local)
+presentation/*
+!presentation/Team10_Final_Presentation.pdf

@@ -51,6 +51,7 @@ These are descriptive patterns, not causal estimates. The reports explain why.
 | Results, implications and challenges | `report/Team10_Results.pdf` | `notebooks/03_results.ipynb` |
 | Full paper (rough draft) | `report/Team10_Rough_Draft.pdf` | |
 | Final paper | `report/Team10_Final_Report.pdf` | |
+| Final presentation (slides) | `presentation/Team10_Final_Presentation.pdf` | |
 
 ## Repository layout
 
