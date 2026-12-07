@@ -8,17 +8,38 @@ Nashville and Las Vegas), using ZIP-level Zillow home values and rents joined to
 
 ## What we found
 
-- Measured from city hall, farther ZIP codes gained more after 2019 and the shift kept growing through 2025, but that average is
-  carried by Atlanta, the only metro where the result holds under every check. Without Atlanta it is about zero.
-- Measured from the nearest of 74 employment centers (found from 2019 Census job data), distance explains 2019 prices about twice
-  as well, and the 2025 shift is smaller and no longer clearly above zero. A similar outward move had already happened in 2019.
-- On ZIP codes that also have rent data, rents moved outward first (2020), prices passed them by 2022, and that did not reverse
-  after mortgage rates rose.
-- Areas with more work-from-home before 2020 did not grow in a consistent way afterward: the sign flips once income and home
+**Short answer:** in these Sun Belt metros, the shift was much weaker than the "donut effect" found in big, dense cities, and
+it was mostly one metro (Atlanta).
+
+- Measured from city hall, farther ZIP codes gained 1.15% more per 10 miles from 2019 to 2025, and the shift kept growing
+  after 2022. But Atlanta carries that average. Without Atlanta it is about zero.
+- City hall is a poor center for metros with several job hubs, so we found 74 employment centers from 2019 Census job data
+  (LODES). Distance to the nearest center explains 2019 prices about twice as well as distance to city hall. Measured this
+  way, the 2025 shift is smaller (+0.76%) and no longer clearly above zero.
+- Farther ZIP codes were already gaining a little more in 2019, before the pandemic, so not all of the later shift can be
+  tied to remote work.
+- On ZIP codes that also have rent data, rents moved outward first (2020), prices passed them by 2022, and that did not
+  reverse after mortgage rates rose.
+- Areas with more work from home before 2020 did not grow in a consistent way afterward: the sign flips once income and home
   value are controlled for.
 - ZIP codes group by the shape of their price paths only weakly, and the groups follow the metro much more than distance.
 
 These are descriptive patterns, not causal estimates. The reports explain why.
+
+## Methods used
+
+- **Data pipeline:** about 1,100 ZIP codes joined across Zillow, the American Community Survey (Census API) and LODES job data,
+  with data-quality flags instead of silently dropping rows. Every number in the reports is rechecked by a script.
+- **Event study** with ZIP and metro-by-year fixed effects to track the price gradient year by year.
+- **Spatial block bootstrap** for honest intervals, since neighboring ZIP codes move together (Moran's I of about 0.4).
+  Ordinary intervals were up to 3 times too narrow.
+- **Regression and mixed models** (county random effects) for work-from-home exposure, with BCa, percentile, basic and
+  symmetric bootstrap intervals compared.
+- **Machine learning** (ridge, lasso, random forest, gradient boosting) scored by leaving out one whole metro at a time.
+  A random split made the models look about twice as accurate as they really are.
+- **Clustering** (k-means, Ward, Gaussian mixture) of price paths, plus a multinomial logit to explain the groups.
+- **Employment-center detection** from 14.4 million jobs across the eight metros, using a job-density rule (Giuliano and
+  Small, 1991).
 
 ## Reports
 
