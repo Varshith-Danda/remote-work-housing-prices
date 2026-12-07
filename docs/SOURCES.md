@@ -1,7 +1,7 @@
 # Data sources and provenance
 
 Every file the pipeline reads, where it came from, and what it is used for. "Retrieved" is the date the file
-was obtained for this project (2026-10-06 for everything below). Sizes are the byte counts of the files on
+was obtained for this project (2026-10-06 for everything below except LODES, section 8, retrieved 2026-12-07). Sizes are the byte counts of the files on
 disk. Raw files live in `data/raw/`; hand-compiled inputs live in `data/reference/`.
 
 Files marked **placed by hand** are not fetched by the pipeline; `src/run_pipeline.py` checks that they exist.
@@ -99,6 +99,17 @@ Atlanta, Dallas and Las Vegas as an independent check (agreement within about 0.
 contributors, available under the Open Database License (https://www.openstreetmap.org/copyright). Living New
 Deal entry: https://livingnewdeal.org/sites/st-petersburg-city-hall-st-petersburg-fl/.
 
+## 8. LEHD Origin-Destination Employment Statistics (LODES), version 8
+
+| | |
+|---|---|
+| Files | `lodes/{st}_wac_S000_JT00_2019.csv.gz` and `lodes/{st}_xwalk.csv.gz` for st = az, tx, ga, fl, nc, sc, tn, nv (16 files) |
+| URL | https://lehd.ces.census.gov/data/lodes/LODES8/{st}/wac/{st}_wac_S000_JT00_2019.csv.gz and https://lehd.ces.census.gov/data/lodes/LODES8/{st}/{st}_xwalk.csv.gz |
+| Product | Workplace Area Characteristics, all jobs (JT00), all workers (S000), 2019; geography crosswalk with 2020 block internal points and CBSA codes |
+| Size / retrieved | 50,074,872 bytes in all; 2026-12-07 |
+| Used for | Employment centers and each ZIP's distance to the nearest one (step 9), added for the final paper |
+| Notes | Only `C000` (total jobs) is used. South Carolina is needed for the Charlotte metro. 2019 is the last full year before the pandemic. |
+
 ## Reference list (data sources, in the format used in the EDA)
 
 1. Zillow Group. Zillow Home Value Index (ZHVI), ZIP code, all homes, mid-tier, smoothed, seasonally adjusted. Zillow Research, data through August 2026. https://www.zillow.com/research/data/ (retrieved 6 Oct 2026).
@@ -110,3 +121,4 @@ Deal entry: https://livingnewdeal.org/sites/st-petersburg-city-hall-st-petersbur
 7. U.S. Census Bureau. Cartographic Boundary File, 2020 ZIP Code Tabulation Areas, 1:500,000. https://www2.census.gov/geo/tiger/GENZ2020/shp/cb_2020_us_zcta520_500k.zip (retrieved 6 Oct 2026).
 8. Wikipedia contributors. City hall articles for Phoenix, Austin, Atlanta, Dallas, Tampa, Nashville (Davidson County Courthouse) and Las Vegas, for building coordinates. https://en.wikipedia.org (retrieved 6 Oct 2026).
 9. OpenStreetMap contributors. Nominatim address search, for the Charlotte, Fort Worth and St. Petersburg city-hall points and for coordinate cross-checks. https://nominatim.openstreetmap.org (retrieved 6 Oct 2026).
+10. U.S. Census Bureau. LEHD Origin-Destination Employment Statistics (LODES), version 8, Workplace Area Characteristics 2019 and geography crosswalks. https://lehd.ces.census.gov/data/ (retrieved 7 Dec 2026).

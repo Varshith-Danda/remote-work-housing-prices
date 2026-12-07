@@ -32,6 +32,7 @@ STEPS = {
     6: ("06_boundaries.py", "ZCTA polygons for the ZHVI ZIPs"),
     7: ("07_peripheral_pattern.py", "consolidated data-quality flags"),
     8: ("08_growth.py", "YoY growth, Dec 2019 index, periods"),
+    9: ("09_job_centers.py", "LODES 2019 employment centers, ZIP distance to the nearest one"),
 }
 
 # raw files that must exist before the pipeline can run (glob patterns inside data/raw/)
@@ -41,6 +42,8 @@ REQUIRED_RAW = {
     "CBSA delineation": "cbsa_delineation_list1_2023.xlsx",
     "Gazetteer ZCTA": "2024_Gaz_zcta_national.txt",
     "ZCTA boundaries": "zcta_boundaries/cb_2020_us_zcta520_500k.shp",
+    "LODES 2019 WAC": "lodes/*_wac_S000_JT00_2019.csv.gz",
+    "LODES crosswalk": "lodes/*_xwalk.csv.gz",
 }
 
 

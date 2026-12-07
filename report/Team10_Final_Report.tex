@@ -1,0 +1,469 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.9}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.95}
+\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{6}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{lmodern}
+\usepackage{authblk}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\graphicspath{{figures/}}
+
+\newcounter{fignum}
+\newcounter{tabnum}
+\newcommand{\fig}[3]{%
+  \begin{figure}[!tbp]\centering
+  \includegraphics[width=\linewidth]{#1}\par\vspace{2pt}
+  \refstepcounter{fignum}\label{#2}%
+  {\small\raggedright\textbf{Figure \thefignum.} #3\par}
+  \end{figure}}
+\newcommand{\tab}[3]{%
+  \begin{table}[!tbp]\centering
+  \refstepcounter{tabnum}\label{#2}%
+  {\small\raggedright\textbf{Table \thetabnum.} #3\par}\vspace{3pt}
+  \input{tables/#1}
+  \end{table}}
+
+\title{Remote Work and Urban Housing Prices in Eight Sun Belt Metros}
+\author[1]{Sai Krishna Varshith Danda}
+\author[1]{Gayathri Kota}
+\author[1]{Eshitha Chowdary Kaka}
+\author[1]{Zain Khan}
+\affil[1]{Arizona State University, Tempe, AZ 85281, USA}
+\date{Final report, December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent When remote work spread in 2020, house prices at the edges of large U.S. cities rose faster than prices near downtown, and
+the price gradient with distance became flatter. We ask whether that flattening lasted through 2025 in eight Sun Belt metros (Phoenix,
+Austin, Atlanta, Dallas, Tampa, Charlotte, Nashville and Las Vegas), using Zillow home values and rents for 1,082 ZIP codes, Census
+data on pre-pandemic work from home, and Census job counts. We fit an event study with spatial block-bootstrap intervals, regress
+growth on work-from-home exposure, cluster price paths and test prediction models on metros they have not seen. Measured from city
+hall, ZIP codes 10 miles farther out gained 1.15\% more value from 2019 to 2025. Because these metros have several job centers, we
+also measured distance to the nearest of 74 employment centers found in 2019 job data. That measure fits 2019 prices about twice as
+well, and with it the 2025 gain is +0.76\% and no longer clearly above zero. Without Atlanta the gain is about zero under either
+measure, and a similar outward move already happened in 2019. Work-from-home exposure has no stable link with later growth once
+income and home value are controlled for, and price paths follow the metro more than distance. These results are descriptive, not
+causal. Sun Belt metros show a weaker and less even version of the shift found in large, dense cities.
+\end{abstract}
+
+\section{Introduction and Background}
+\label{sec:intro}
+
+In the monocentric city model of Alonso, Mills and Muth, everyone commutes to one downtown, so homes farther out sell for less
+\cite{alonso,mills,muth}. When commuting gets cheaper, that price gap should shrink. Remote work works like cheaper commuting: a worker
+who goes in two days a week pays for distance less often \cite{lund,mokhtarian}. Before 2020 remote work was too rare to test this at
+market scale; full days worked from home then rose from about 7\% of paid workdays to about 28\% by mid-2023 \cite{barrero}.
+
+The pandemic supplied the test. Ramani and Bloom found people and businesses moving from dense centers to suburbs, the ``donut
+effect'' \cite{ramani21}. Gupta et al.\ found that from December 2019 to December 2020 the link between rents and distance from city
+hall went from clearly negative to nearly flat in most metros, with prices moving the same way but less \cite{gupta}, and Brueckner,
+Kahn and Lin found similar flattening \cite{brueckner}. Mondragon and Wieland estimated that each extra point of a metro's pre-pandemic
+remote-work share raised its house prices by about 0.92\% \cite{mondragon}.
+
+Whether the shift lasted is still open. Some work finds it persisted where remote work stayed common \cite{ramani24,mondragon}; other
+work expected it to fade, especially where builders can add housing \cite{gupta,howard}. The 2022 jump in mortgage rates adds a
+problem: locked-in owners moved much less \cite{fonseca}, so a gradient that holds after 2022 may reflect people who cannot move.
+Comparing prices with rents helps, since rents do not depend on mortgages.
+
+Most of this evidence ends by 2023, measures distance to one center and comes from the largest, densest cities. Many Sun Belt metros
+grew up around the car and have several job centers \cite{waddell,leslie}. There, distance to one city hall may be a poor guide to
+prices, and a study that uses only that distance may miss what remote work did. We found no ZIP-level study of price gradients in
+these metros for 2023 to 2025.
+
+\textbf{Our questions.} We ask whether the flattening of the within-metro house-price gradient persisted through 2025 in eight
+Sun Belt metros. The project ran in four stages (plan and literature review, exploratory analysis, methodology, results); this paper
+combines them and adds one new analysis, distance to employment centers, which our draft listed as the main next step. Each
+sub-question has a hypothesis from our plan:
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item \textbf{SQ1.} How did the relationship between distance and ZIP-level price growth change from 2018 to 2025?
+\emph{H1:} the gradient flattens in 2020--22 and then holds rather than reverses, by less than in large, dense metros.
+\item \textbf{SQ2.} Do ZIP codes with more pre-pandemic work from home grow differently after 2020 than similar ZIP codes?
+\emph{H2:} more exposure goes with faster growth, most in 2021--22, weakening but not gone by 2025.
+\item \textbf{SQ3.} What groups of price paths appear, and what do their ZIP codes share? \emph{H3:} three to five groups,
+separated less by distance than by remote-work potential and housing type.
+\end{enumerate}
+
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Data}
+Our outcome is the Zillow Home Value Index (ZHVI) \cite{zillow}, the typical value of mid-priced homes in a ZIP code, smoothed and
+seasonally adjusted, monthly to August 2026. The Zillow Observed Rent Index (ZORI) \cite{zillow} gives rents. Neighborhood data come from
+the American Community Survey (ACS) 5-year estimates at ZIP Code Tabulation Area (ZCTA) level \cite{acs}: worked from home (B08006),
+occupation (C24010), median household income (B19013), units in structure (B25024) and population (B01003). The 2015--2019 release is
+our pre-pandemic baseline. ZCTA points come from the Census Gazetteer \cite{gazetteer}, a county-based delineation \cite{cbsa} checks
+metro membership, and city-hall coordinates come from Wikipedia and OpenStreetMap \cite{wiki,osm}. Job counts come from the 2019 LEHD
+Origin-Destination Employment Statistics (LODES) \cite{lodes}: jobs by Census block where people work, with each block's location.
+
+\subsection{Processing}
+Zillow assigns 1,099 ZIP codes to our eight metros; the county delineation agrees on 1,087, and 12 are flagged. The main ``balanced''
+sample is the 1,082 ZIP codes with a value every December from 2017 to 2025. Growth is annualized in three periods (2018--19, 2020--22,
+2023--25) with December 2019 as the reference. The work-from-home share is flagged as unreliable when its margin of error is more than
+half the estimate (248 ZIP codes). We do not drop flagged ZIP codes by default, because the flags pile up at the metro edge
+(Table~\ref{tab:coverage}): beyond 30 miles, 64\% of ZIP codes have no rent series and 53\% an unreliable work-from-home share, against
+6\% and 11\% within 10 miles. Key results are shown with and without them.
+
+\tab{t_coverage.tex}{tab:coverage}{Coverage and data quality by metro. ``Complete ZHVI'' = every month 2018--2025; ``Any ZORI'' = at
+least one rent; ``WFH share unreliable'' = margin of error above half the estimate; ``Metro column only'' = in Zillow's metro but not the
+county delineation.}
+
+\subsection{Two ways to measure distance}
+\textbf{City hall.} Our first measure is the straight-line distance from each ZCTA point to the city hall of the metro's first-named city,
+or to the nearer of the two city halls in Dallas--Fort Worth and Tampa--St.\ Petersburg.
+
+\textbf{Nearest job center.} Feedback on our draft noted that city hall is a weak center for metros with several job hubs. Following
+Giuliano and Small \cite{giuliano}, who defined an employment center as a connected area with at least 10 jobs per acre and at least
+10,000 jobs, we put the 2019 LODES jobs on a grid of 1-mile cells, marked cells with at least 10 jobs per acre, joined dense cells that
+touch, and kept groups with at least 10,000 jobs. Each center's location is the job-weighted mean of its blocks. We used a grid rather
+than their census tracts so that every area is the same size. Across the 14.4 million jobs in our eight metros this finds 74 centers: 4 in Nashville,
+5 each in Charlotte and Las Vegas, 7 in Austin, 9 in Phoenix, 11 in Tampa, 16 in Atlanta and 17 in Dallas (Figure~\ref{fig:centers}). They
+hold 19\% (Charlotte) to 44\% (Las Vegas) of each metro's jobs, and the largest center in each metro is 0.2 to 4.9 miles from city hall.
+In our sample the median ZIP code is 9.0 miles from its nearest center against 17.0 miles from city hall, and across all ZIP codes the
+two distances are correlated at 0.89.
+As a check we repeated everything with a looser 5 jobs per acre cutoff.
+
+\fig{f_1_job_centers}{fig:centers}{The employment centers found from 2019 LODES jobs (blue, sized by jobs), the city halls (orange stars)
+and our ZIP codes (grey). Dallas, Atlanta and Tampa have many centers spread across the metro.}
+
+\subsection{Models}
+\textbf{Event study (SQ1).} For ZIP code $z$ in metro $m$ and year $t$ (each December from 2017 to 2025) we estimate
+\begin{equation}
+\ln V_{zt} = \alpha_z + \gamma_{m(z),t} + \sum_{k\neq 2019} \beta_k \cdot \frac{D_z}{10}\cdot \mathbf{1}[t=k] + \varepsilon_{zt},
+\label{eq:event}
+\end{equation}
+where $V_{zt}$ is home value, $D_z$ is distance in miles, $\alpha_z$ is a ZIP fixed effect and $\gamma_{m,t}$ a metro-by-year effect,
+so each ZIP code is compared only with others in its metro and year, and metro-wide shocks such as the 2022 rate rise drop out. Each
+$\beta_k$ is how much more, in percent, a ZIP code 10 miles farther out gained from December 2019 to December $k$. The 2017 and 2018
+coefficients check for trends that were already under way. Since the pandemic reached every ZIP code at once and distance is
+continuous, the $\beta_k$ are descriptive, not causal \cite{callaway}. Nearby ZIP codes move together, so intervals come from a spatial
+block bootstrap that redraws grid cells about 15 miles across (235 cells, 16 to 44 per metro) 1,000 times within each metro
+\cite{cameron}. We fit the model pooled and for each metro, with each distance measure, without flagged ZIP codes, without Atlanta, and
+for rents and the price-to-rent ratio.
+
+\textbf{Work-from-home exposure (SQ2).} We regress annualized growth $g_z$ on the 2015--2019 work-from-home share (per 5 points) with
+metro fixed effects and controls $\mathbf{x}_z$ for distance, income, December 2019 home value and housing type:
+\begin{equation}
+g_z = \theta_{m(z)} + \beta\,\frac{\mathrm{WFH}_z}{5} + \mathbf{x}_z'\boldsymbol{\delta} + u_{c(z)} + \varepsilon_z.
+\label{eq:exposure}
+\end{equation}
+Measuring exposure before 2020 follows Mondragon and Wieland \cite{mondragon}. We estimate $\beta$ with robust errors, county-clustered
+errors, a mixed model with a county random intercept $u_c$ \cite{gelman}, and the spatial block bootstrap, comparing bias-corrected
+and accelerated (BCa), percentile, basic and symmetric intervals. Controls enter one group at a time. Moran's $I$ \cite{moran}, with each
+ZIP code's eight nearest neighbors and 999 shuffles, measures spatial correlation in growth and in the residuals.
+
+\textbf{Prediction (SQ2).} Ridge, lasso, random forest \cite{breiman2} and gradient boosting \cite{sklearn} predict each ZIP code's
+growth relative to its metro median from four nested feature sets (place and housing; plus income and occupation; plus work-from-home
+share; plus pre-2020 growth) \cite{breiman}. Because neighbors are alike, we hold out one whole metro at a time \cite{roberts} and also
+report a random 5-fold split for contrast.
+
+\textbf{Clustering (SQ3).} Each ZIP code's monthly log price index (December 2019 = 100, 2018--2025) is grouped by $k$-means, Ward
+clustering and a Gaussian mixture, compared by silhouette width \cite{rousseeuw}. A multinomial logit with one feature group at a time
+shows what separates the $k$-means groups (McFadden pseudo $R^2$). All analysis is in Python (pandas, statsmodels, scikit-learn).
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Exploratory findings}
+Median ZIP values in December 2019 ranged from about \$204k (Charlotte) to \$331k (Austin). All metros rose sharply to 2022 and then
+split: Austin's median fell from \$525k to \$446k by 2025 while Atlanta, Charlotte and Nashville edged up. With simple linear fits,
+values fall with city-hall distance in six metros but not in Dallas or Las Vegas. In five metros the highest-value ZIP codes sit on one
+side of the center rather than in a ring ($p<0.01$ in each; Figure~\ref{fig:maps} in the appendix), which is what a metro with several
+centers looks like. Work-from-home share has a rank correlation of $+$0.66 with income and $+$0.74 with home value within metros, so a
+simple comparison cannot separate remote work from wealth.
+
+\subsection{SQ1: the gradient measured from city hall}
+Figure~\ref{fig:summary} and Table~\ref{tab:event} show the event study. Pooled across the eight metros, the coefficient is $+$0.48 in
+2022 (interval $-$0.35 to $+$1.17) and $+$1.15 in 2025 (0.07 to 1.98), and the change from 2022 to 2025 is $+$0.67 (0.12 to 1.22): on
+average farther ZIP codes gained more after 2019, and the shift grew after 2022.
+
+The metros differ a lot. Atlanta rises from $+$1.89 in 2022 to $+$4.98 in 2025 (2.40 to 6.46) and is the only metro whose 2025 result is
+clear under percentile, basic and symmetric intervals alike. Tampa's outward shift is clear in 2022 ($+$1.51, 0.17 to 2.37) but not by
+2025. Austin rises late with a wide interval, Dallas and Charlotte return to about zero, Phoenix drifts below zero, and Nashville's outer
+ZIP codes were already gaining before 2020. The spatial intervals are 1.1 to 3.0 times wider than ordinary ones. Without the 248 flagged
+ZIP codes, Atlanta reaches $+$6.07 (2.44 to 7.98), while Phoenix's decline disappears ($-$0.19) and Las Vegas turns negative ($-$1.18),
+so those two results are fragile.
+
+Two checks weaken the pooled result (Table~\ref{tab:jobctr}). First, \textbf{without Atlanta} the 2025 coefficient is $+$0.09 ($-$0.78 to
+$+$0.75) and the 2022 to 2025 change is 0.00, so the pooled persistence comes from Atlanta (with job-center distance, $-$0.28 without
+Atlanta). Second, \textbf{the pre-trend}: the 2018
+coefficient is $-$0.44 ($-$0.68 to $-$0.15), meaning farther ZIP codes already gained 0.44\% more per 10 miles from December 2018 to
+December 2019, before the pandemic. The 2017 coefficient is 0.00, so this is a one-year move rather than a steady trend, but it means
+some outward drift was under way before remote work spread.
+
+\fig{r_1_summary}{fig:summary}{Gradient coefficient by metro, measured from city hall: extra percent gained since December 2019 by a ZIP
+code 10 miles farther out, in 2022 (open circles), 2025 (filled) and 2025 without flagged ZIP codes (diamonds). Lines are 95\% spatial
+block-bootstrap intervals. Figure~\ref{fig:event} in the appendix shows every year.}
+
+\tab{t_m_event.tex}{tab:event}{Gradient coefficient from city hall (percent per 10 miles out) relative to December 2019. 2017 and 2018
+are the pre-trend check; intervals are from the spatial block bootstrap; the last column is the block interval's width over the ordinary
+interval's width in 2022.}
+
+\subsection{SQ1: the gradient measured from job centers}
+Distance to the nearest job center describes prices better than distance to city hall. Within metros it explains 15\% of the variation
+in December 2019 log home values against 8\% for city hall, with the largest gains in Atlanta (0.11 to 0.26), Phoenix (0.05 to 0.12) and
+Nashville (0.37 to 0.51). It does worse only in Austin (0.24 to 0.10), and neither measure explains values in Las Vegas.
+
+With this better measure the outward shift is smaller and less certain (Figure~\ref{fig:jobctr}, Table~\ref{tab:jobctr}). The pooled
+coefficient is $+$0.40 in 2022 and $+$0.76 in 2025, with an interval of $-$0.36 to $+$1.63 that now includes zero, and the 2022 to 2025
+change is $+$0.37 ($-$0.26 to $+$0.93). The 2018 pre-trend is larger, $-$0.77 ($-$1.03 to $-$0.48): the outward move in 2019 alone was
+about as large as the whole change from 2019 to 2025. The looser 5 jobs per acre centers give the same picture ($+$0.57 in 2025, interval
+$-$0.57 to $+$1.48). Because job-center distances are about half as long, a 10-mile step means more on this measure, so we compare the
+signs and intervals of the two measures, not their sizes.
+
+The metro results mostly hold. Atlanta is still clear in 2025 ($+$4.27, 1.57 to 6.22). Tampa's 2022 shift is clearer ($+$2.70, 0.94 to
+3.98) and again fades by 2025. Dallas, where city hall explained none of the 2019 price pattern, still shows no change ($-$0.10 in 2025, $-$0.74 to $+$0.56)
+even measured from its 17 centers. Nashville is negative in 2022 ($-$1.39, $-$2.72 to $-$0.45) and turns positive by 2025, while Phoenix
+moves the other way ($-$1.69 in 2025, $-$4.31 to $+$0.02). So better centers do not reveal a hidden flattening in the polycentric metros;
+they make the pooled result weaker.
+
+\fig{f_2_jobctr_gradient}{fig:jobctr}{The gradient measured from city hall (orange) and from the nearest job center (blue). Left: pooled
+coefficient by year with 95\% spatial block-bootstrap bands. Right: the 2025 coefficient by metro.}
+
+\tab{t_f_jobctr.tex}{tab:jobctr}{The pooled gradient (percent per 10 miles out, relative to December 2019) under each distance measure,
+with and without Atlanta, with 95\% spatial block-bootstrap intervals. $R^2$: share of the within-metro variation in December 2019 log home
+values explained by the distance measure.}
+
+\textbf{Prices against rents.} On the 403 ZIP codes with a rent every December (mostly inner and middle ZIP codes), rents moved outward
+first: in 2020 the rent gradient rose ($+$1.46, 0.60 to 2.16) while the price gradient did not ($-$0.27). Prices then overtook rents, so by
+2022 the price-to-rent ratio rose with distance ($+$1.80, 0.91 to 2.52), and that gap did not close after rates rose (change to 2025
+$+$0.17, $-$1.35 to $+$1.89; Figure~\ref{fig:rent}).
+
+\fig{r_2_rent}{fig:rent}{Left: pooled gradient coefficient (from city hall) for prices and rents on the same 403 ZIP codes. Right: the
+price-to-rent ratio. Bands are 95\% spatial block-bootstrap intervals.}
+
+\subsection{SQ2: work-from-home exposure}
+Without controls, ZIP codes with more pre-2020 work from home grew more slowly in 2020--22 ($-$0.29 points a year per 5 points of
+share) and faster in 2023--25 ($+$0.40) (Figure~\ref{fig:exposure}). Adding distance changes almost nothing, but adding income and home
+value flips both signs, to $+$0.34 and $-$0.36, and housing type and pre-2020 growth change little after that. The raw pattern is mostly
+about wealthier, pricier neighborhoods. How firm the controlled estimates are depends on the interval (Table~\ref{tab:boot}): the BCa
+intervals exclude zero, but a basic interval includes zero in all four specifications, so we do not treat either sign as firm. Using
+job-center distance as the control gives nearly the same estimates ($+$0.28 and $-$0.32). The exposure-by-distance interaction is about
+zero ($+$0.04, $-$0.15 to $+$0.25), and dropping unreliable estimates changes nothing. Growth is strongly correlated among neighbors
+(Moran's $I$ of 0.42 to 0.47, and 0.35 to 0.37 in the residuals), which is why ordinary intervals are too narrow here.
+
+\fig{r_3_exposure}{fig:exposure}{The work-from-home coefficient (points of annual growth per 5 points of 2015--2019 work-from-home share)
+as controls are added from top to bottom. Thick lines: BCa intervals; thin grey lines: symmetric intervals. 1,073 ZIP codes.}
+
+\tab{t_m_boot.tex}{tab:boot}{Four 95\% bootstrap intervals for the controlled work-from-home coefficient (``+ pre-2020'' also controls for
+pre-2020 growth), from the same 1,000 resamples (pct.\ = percentile, sym.\ = symmetric).}
+
+\textbf{Prediction.} In a metro they have never seen, the models explain 18\% to 25\% of the variation in 2020--22 growth and 10\% to 14\%
+in 2023--25, against 34\% to 46\% and 26\% to 34\% under a random split, which flatters them by letting neighbors into training
+(Figure~\ref{fig:ml}, Table~\ref{tab:cv}). Adding work-from-home share changes held-out $R^2$ by no more than 0.02, and its permutation
+importance is near zero.
+
+\fig{m_2_ml_scores}{fig:ml}{Top: out-of-sample $R^2$ with all features, holding out one metro at a time (filled) or a random 5-fold split
+(hollow). Bottom: held-out $R^2$ as feature groups are added.}
+
+\tab{t_m_cv.tex}{tab:cv}{Held-out scores with all features. RMSE and MAE are in points of annual growth relative to the metro median;
+$R^2$ compares each model with predicting the training average.}
+
+\subsection{SQ3: price-path groups}
+The four $k$-means groups (Figure~\ref{fig:groups}) are weakly separated (silhouette 0.36), and one principal component explains 71\% of
+the variation in the paths, so the groups mainly differ in how far prices rose. Group 1 (520 ZIP codes) rose most and held its gains;
+Group 2 (415, about half in Dallas) rose less; Group 3 (89, three-quarters in Austin) boomed and fell back; Group 4 (48) is the dense
+core of Atlanta and Dallas and gained least. $k$-means and Ward agree closely (adjusted Rand index 0.81). Metro explains far more of the
+membership than anything else (pseudo $R^2$ 0.39), then housing type (0.08), distance (0.03), home value (0.02) and work-from-home
+share (0.01).
+
+\fig{2_5c_clusters}{fig:groups}{The four $k$-means price-path groups: how distinct they are (left), which metros they come from (right)
+and their average paths (bottom).}
+
+\subsection{The hypotheses}
+Table~\ref{tab:score} compares each hypothesis with the evidence.
+
+\begin{table}[!tbp]\centering
+\refstepcounter{tabnum}\label{tab:score}%
+{\small\raggedright\textbf{Table \thetabnum.} Hypotheses from the project plan and what we found.\par}\vspace{3pt}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{8.6cm}}
+\toprule
+Hypothesis & Verdict & Evidence \\
+\midrule
+H1. The gradient flattens in 2020--22 and then holds, by less than in large dense metros. & Weakly supported &
+From city hall, the pooled shift holds and grows to 2025. It rests on Atlanta (about zero without it), shrinks and becomes uncertain
+with job-center distance, and a similar outward move already happened in 2019. The comparison with dense metros was not tested. \\
+H2. ZIP codes with more pre-2020 work from home grow faster after 2020, most in 2021--22. & Not supported &
+The sign depends on whether income and home value are controlled; no stronger effect farther out; adds nothing to prediction. \\
+H3. Three to five groups, separated less by distance than by remote work and housing. & Partly supported &
+Four weakly separated groups. Housing type separates them more than distance, but work-from-home share least; metro dominates. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Scientific implications}
+Our 2020 results match Gupta et al.: rents moved outward first and prices did not \cite{gupta}. After that, prices overtook rents on the
+ZIP codes with rents, and the gap held through 2025. The city-hall results agree with studies that find the shift persisted
+\cite{mondragon,ramani24}, but our two new checks show how thin that agreement is in the Sun Belt: one metro carries it, and a better
+measure of where jobs are makes it smaller and uncertain. Ramani and Bloom found large donuts in large cities and few in small ones
+\cite{ramani21}, yet our one clear case, Atlanta, is not our largest metro, so size alone does not explain the pattern. Supply may: where
+builders can add homes, gains should fade \cite{howard}, but we did not measure supply.
+
+The job-center analysis answers the concern that city hall was the wrong center. It was a weaker center, since job-center distance
+explains about twice as much of the 2019 price pattern, in line with older evidence that secondary job centers matter for prices
+\cite{waddell,leslie}. But measuring from the right centers did not uncover a larger remote-work effect. In these polycentric metros
+the median ZIP code is only about 9 miles from some job center, so there may have been less of a commuting premium for remote work to
+remove.
+
+Within metros, the work-from-home relationship is far weaker than Mondragon and Wieland's metro-level estimate \cite{mondragon}: about
+0.06 points of annual growth per point of share in 2020--22, roughly 0.2\% over three years, against their 0.92\% per point. The sign
+flip when income enters shows the problem noted since Mokhtarian, Collantes and Gertz \cite{mokhtarian}: who works from home is not
+random. Ordinary intervals were up to three times too narrow and random cross-validation overstated accuracy, so ZIP-level studies that
+ignore spatial correlation may overstate their certainty.
+
+\subsection{Ethical implications}
+Where outer ZIP codes gained faster, as in Atlanta, owners gained wealth while renters and first-time buyers there face higher costs.
+The ability to work from home is unequal: in our data it rises with income and professional jobs, so the freedom to choose where to live
+goes mostly to remote-capable workers, while on-site workers bear more of the cost of rising prices at the edge. The data are also
+weakest at the metro edge, where missing rents and unreliable Census estimates cluster, so decisions based on them could overlook outer
+and rural communities. ZIP-level results describe places, not people (the ecological fallacy). Income and work-from-home share are
+correlated with race and ethnicity, which we did not study, and gradient results could be used to target speculation in specific
+neighborhoods. The Zillow index comes from a private valuation model that may be less accurate where sales are few. Our results are
+descriptive and should not guide policy or investment on their own.
+
+\subsection{Challenges and limitations}
+No comparison group exists, because the pandemic reached every ZIP code at once, so we describe patterns but cannot isolate remote work.
+Work-from-home share is tangled with income and home value. Spatial correlation makes honest intervals wide, and with 16 to 44 grid
+cells per metro even the choice of interval can change a verdict. The Zillow index is smoothed and model-based, prices are nominal, rents
+cover only 403 ZIP codes, and ZCTAs do not match postal ZIP codes exactly. The job centers are fixed at 2019, use straight-line rather
+than travel distance, and depend on our density cutoff (the 5 jobs per acre version agrees); LODES also places some jobs at a company's
+reporting address rather than the actual worksite. Eight metros are too few to explain why metros differ. Looking back, we would have
+built the job centers and an occupation-based remote-work measure \cite{dingel} from the start, and planned spatial inference before
+the exploratory stage.
+
+\subsection{Recommendations and next steps}
+For researchers, we recommend spatial intervals and hold-out-by-region validation as defaults for ZIP-level housing work, measuring
+distance to job centers rather than one downtown in polycentric metros, and checking pre-trends before reading a post-2020 change as a
+pandemic effect. For planners, we recommend treating Sun Belt metros one by one rather than assuming the large-city donut applies. Next
+steps are to (1) rebuild the job centers from later LODES years to see whether centers moved; (2) build an occupation-based remote-work
+score \cite{dingel}; (3) add building permits to test whether gains faded where supply could respond \cite{howard}; (4) add each ZIP
+code's share of recent buyers to study rate lock-in \cite{fonseca}; and (5) add dense, single-center metros for comparison.
+
+\section{Conclusions}
+\label{sec:conclusions}
+Measured from city hall, the outward shift in house prices that began in 2020 did not reverse in these eight Sun Belt metros through
+2025. That pooled result is fragile: it comes almost entirely from Atlanta, a similar outward move began in 2019, and measured from the
+nearest employment center the 2025 shift is smaller and not clearly different from zero. Pre-pandemic work-from-home exposure does not
+explain which neighborhoods grew once wealth is accounted for, and price paths follow their metro more than their distance. For Sun Belt
+metros with several job centers, the donut pattern of large, dense cities is a weak and uneven guide.
+
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{alonso} W. Alonso. \textit{Location and Land Use: Toward a General Theory of Land Rent}. Harvard University Press, 1964.
+\bibitem{barrero} J. M. Barrero, N. Bloom, and S. J. Davis. The evolution of work from home. \textit{Journal of Economic Perspectives},
+37(4):23--50, 2023. \url{https://doi.org/10.1257/jep.37.4.23}.
+\bibitem{breiman} L. Breiman. Statistical modeling: The two cultures. \textit{Statistical Science}, 16(3):199--231, 2001.
+\bibitem{breiman2} L. Breiman. Random forests. \textit{Machine Learning}, 45(1):5--32, 2001.
+\bibitem{brueckner} J. K. Brueckner, M. E. Kahn, and G. C. Lin. A new spatial hedonic equilibrium in the emerging work-from-home economy?
+\textit{American Economic Journal: Applied Economics}, 15(2):285--319, 2023. \url{https://doi.org/10.1257/app.20210190}.
+\bibitem{callaway} B. Callaway, A. Goodman-Bacon, and P. H. C. Sant'Anna. Difference-in-differences with a continuous treatment. NBER
+Working Paper 32117, 2024. \url{https://www.nber.org/papers/w32117}.
+\bibitem{cameron} A. C. Cameron, J. B. Gelbach, and D. L. Miller. Bootstrap-based improvements for inference with clustered errors.
+\textit{Review of Economics and Statistics}, 90(3):414--427, 2008.
+\bibitem{dingel} J. I. Dingel and B. Neiman. How many jobs can be done at home? \textit{Journal of Public Economics}, 189:104235, 2020.
+\url{https://doi.org/10.1016/j.jpubeco.2020.104235}.
+\bibitem{fonseca} J. Fonseca and L. Liu. Mortgage lock-in, mobility, and labor reallocation. \textit{Journal of Finance},
+79(6):3729--3772, 2024. \url{https://doi.org/10.1111/jofi.13398}.
+\bibitem{gelman} A. Gelman and J. Hill. \textit{Data Analysis Using Regression and Multilevel/Hierarchical Models}. Cambridge University
+Press, 2007.
+\bibitem{giuliano} G. Giuliano and K. A. Small. Subcenters in the Los Angeles region. \textit{Regional Science and Urban Economics},
+21(2):163--182, 1991. \url{https://doi.org/10.1016/0166-0462(91)90032-I}.
+\bibitem{gupta} A. Gupta, V. Mittal, J. Peeters, and S. Van Nieuwerburgh. Flattening the curve: Pandemic-induced revaluation of urban
+real estate. \textit{Journal of Financial Economics}, 146(2):594--636, 2022. \url{https://doi.org/10.1016/j.jfineco.2021.10.008}.
+\bibitem{howard} G. Howard, J. Liebersohn, and A. Ozimek. The short- and long-run effects of remote work on U.S. housing markets.
+\textit{Journal of Financial Economics}, 150(1):166--184, 2023. \url{https://doi.org/10.1016/j.jfineco.2023.103705}.
+\bibitem{leslie} T. F. Leslie. Identification and differentiation of urban centers in Phoenix through a multi-criteria kernel-density
+approach. \textit{International Regional Science Review}, 33(2):205--235, 2010. \url{https://doi.org/10.1177/0160017610365538}.
+\bibitem{lund} J. R. Lund and P. L. Mokhtarian. Telecommuting and residential location: Theory and implications for commute travel in the
+monocentric metropolis. \textit{Transportation Research Record}, 1463:10--14, 1994.
+\bibitem{mills} E. S. Mills. An aggregative model of resource allocation in a metropolitan area. \textit{American Economic Review},
+57(2):197--210, 1967.
+\bibitem{mokhtarian} P. L. Mokhtarian, G. O. Collantes, and C. Gertz. Telecommuting, residential location, and commute-distance traveled:
+Evidence from State of California employees. \textit{Environment and Planning A}, 36(10):1877--1897, 2004.
+\bibitem{mondragon} J. A. Mondragon and J. Wieland. Housing demand and remote work. NBER Working Paper 30041, 2022, revised May 2025.
+\url{https://www.nber.org/papers/w30041}.
+\bibitem{moran} P. A. P. Moran. Notes on continuous stochastic phenomena. \textit{Biometrika}, 37(1/2):17--23, 1950.
+\bibitem{muth} R. F. Muth. \textit{Cities and Housing: The Spatial Pattern of Urban Residential Land Use}. University of Chicago Press,
+1969.
+\bibitem{sklearn} F. Pedregosa et al. Scikit-learn: Machine learning in Python. \textit{Journal of Machine Learning Research},
+12:2825--2830, 2011.
+\bibitem{ramani21} A. Ramani and N. Bloom. The donut effect of COVID-19 on cities. NBER Working Paper 28876, 2021.
+\url{https://www.nber.org/papers/w28876}.
+\bibitem{ramani24} A. Ramani, J. Alcedo, and N. Bloom. How working from home reshapes cities. \textit{Proceedings of the National Academy
+of Sciences}, 121(45):e2408930121, 2024. \url{https://doi.org/10.1073/pnas.2408930121}.
+\bibitem{roberts} D. R. Roberts et al. Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic
+structure. \textit{Ecography}, 40(8):913--929, 2017.
+\bibitem{rousseeuw} P. J. Rousseeuw. Silhouettes: A graphical aid to the interpretation and validation of cluster analysis.
+\textit{Journal of Computational and Applied Mathematics}, 20:53--65, 1987.
+\bibitem{waddell} P. Waddell, B. J. L. Berry, and I. Hoch. Residential property values in a multinodal urban area: New evidence on the
+implicit price of location. \textit{Journal of Real Estate Finance and Economics}, 7(2):117--141, 1993.
+\bibitem{acs} U.S. Census Bureau. American Community Survey 5-Year Estimates, 2015--2019 and 2019--2023, ZIP Code Tabulation Areas.
+Census Data API. \url{https://www.census.gov/data/developers/data-sets/acs-5year.html} (retrieved October 6, 2026).
+\bibitem{cbsa} U.S. Census Bureau. Core Based Statistical Areas, Metropolitan Divisions, and Combined Statistical Areas, July 2023
+(List 1). \url{https://www2.census.gov/programs-surveys/metro-micro/geographies/reference-files/2023/delineation-files/list1_2023.xlsx}
+(retrieved October 6, 2026).
+\bibitem{gazetteer} U.S. Census Bureau. 2024 Gazetteer Files, ZIP Code Tabulation Areas.
+\url{https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html} (retrieved October 6, 2026).
+\bibitem{lodes} U.S. Census Bureau. LEHD Origin-Destination Employment Statistics (LODES), version 8, Workplace Area Characteristics
+2019 and geography crosswalks. \url{https://lehd.ces.census.gov/data/} (retrieved December 7, 2026).
+\bibitem{wiki} Wikipedia contributors. City hall articles for Phoenix, Austin, Atlanta, Dallas, Tampa, Nashville and Las Vegas.
+\url{https://en.wikipedia.org} (retrieved October 6, 2026).
+\bibitem{osm} OpenStreetMap contributors. Nominatim address search. \url{https://nominatim.openstreetmap.org} (retrieved October 6,
+2026).
+\bibitem{zillow} Zillow Group. Zillow Home Value Index (ZHVI) and Zillow Observed Rent Index (ZORI), ZIP code. Zillow Research, data
+through August 2026. \url{https://www.zillow.com/research/data/} (retrieved October 6, 2026).
+\end{thebibliography}
+
+\appendix
+\section{Code Appendix}
+\label{app:code}
+All code, cleaned data, figures and the LaTeX sources for this report are in the project repository:
+\url{https://github.com/Varshith-Danda/remote-work-housing-prices}. Raw downloads are not stored there; \texttt{docs/SOURCES.md} lists
+where each one comes from. The main files are:
+
+\begin{table}[H]\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{10.3cm}}
+\toprule
+File & Purpose \\
+\midrule
+\texttt{src/run\_pipeline.py}, \texttt{src/01}--\texttt{09\_*.py} & Data pipeline: price and rent panels, metro check, distances, ACS pull, boundaries, growth, job centers \\
+\texttt{src/viz.py}, \texttt{src/viz\_eda.py} & Exploratory figures and simple gradient fits \\
+\texttt{src/methods.py} & Event study, spatial block bootstrap, exposure models, Moran's $I$, prediction models, clustering \\
+\texttt{src/results.py} & Rent and price-to-rent event study, flag-free event study, exposure specifications, cluster determinants \\
+\texttt{src/final.py} & Job-center event study, distance fit comparison, Atlanta left out, exposure with job-center distance \\
+\texttt{src/make\_*.py} & Regenerate all figures and result tables (EDA, methodology, results, final) \\
+\texttt{src/check\_*\_numbers.py} & Recompute the numbers quoted in the reports and confirm they match the text \\
+\texttt{notebooks/01\_eda.ipynb}, \texttt{02\_methods.ipynb}, \texttt{03\_results.ipynb} & The exploratory, methodology and results analyses with outputs \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+{\sloppy To reproduce the results, install the packages in \texttt{requirements.txt}, download the raw files listed in
+\texttt{docs/SOURCES.md} and set a Census API key. Then run \texttt{src/run\_pipeline.py}, followed by
+\texttt{src/make\_figures.py}, \texttt{src/make\_method\_results.py}, \texttt{src/make\_results.py} and \texttt{src/make\_final.py}.\par}
+
+\clearpage
+\section{Additional Figures}
+\label{app:figures}
+\fig{m_1_event_study}{fig:event}{Event-study coefficients from city hall for every year, relative to December 2019. Blue band: spatial
+block-bootstrap 95\% interval. Orange dashes: ordinary interval that treats ZIP codes as independent.}
+
+\fig{2_3b_level_quintile_maps.jpg}{fig:maps}{December 2019 home value, ranked into fifths within each metro. The highest-value ZIP codes
+form wedges or patches on one side of the center rather than rings around it.}
+
+\fig{r_4_clusters}{fig:sep}{How much of the price-path group membership each feature group explains on its own (McFadden pseudo $R^2$ of
+a multinomial logit). 1,064 ZIP codes.}
+
+\end{document}
